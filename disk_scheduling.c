@@ -4,6 +4,29 @@
 int istek[100], n, bas, disk, yon;
 int sira[110], k;
 
+// min-max arasinda gecerli bir tam sayi girilene kadar tekrar sorar
+int sayi_oku(char *mesaj, int min, int max)
+{
+    int x, sonuc, c;
+    while (1) {
+        printf("%s", mesaj);
+        sonuc = scanf("%d", &x);
+        if (sonuc == EOF) {
+            printf("\nGiris sona erdi.\n");
+            exit(1);
+        }
+        // satirin geri kalanini temizle (harf vs. girildiyse)
+        while ((c = getchar()) != '\n' && c != EOF)
+            ;
+        if (sonuc != 1)
+            printf("Gecersiz giris, sayi girin.\n");
+        else if (x < min || x > max)
+            printf("Deger %d-%d arasinda olmali.\n", min, max);
+        else
+            return x;
+    }
+}
+
 int mesafe_hesapla()
 {
     int i, toplam = 0;
@@ -98,25 +121,18 @@ void scan()
 
 int main()
 {
-    int i, m1, m2, m3;
+    int i, m1, m2, m3, enkucuk;
+    char mesaj[50];
 
-    printf("Disk boyutu: ");
-    scanf("%d", &disk);
-    printf("Istek sayisi: ");
-    scanf("%d", &n);
-    if (n < 1 || n > 100) {
-        printf("Istek sayisi 1-100 arasi olmali\n");
-        return 0;
-    }
+    disk = sayi_oku("Disk boyutu: ", 1, 1000000);
+    n = sayi_oku("Istek sayisi: ", 1, 100);
 
     for (i = 0; i < n; i++) {
-        printf("%d. istek: ", i + 1);
-        scanf("%d", &istek[i]);
+        sprintf(mesaj, "%d. istek: ", i + 1);
+        istek[i] = sayi_oku(mesaj, 0, disk - 1);
     }
-    printf("Baslangic konumu: ");
-    scanf("%d", &bas);
-    printf("SCAN yonu (1: yukari, 0: asagi): ");
-    scanf("%d", &yon);
+    bas = sayi_oku("Baslangic konumu: ", 0, disk - 1);
+    yon = sayi_oku("SCAN yonu (1: yukari, 0: asagi): ", 0, 1);
 
     fcfs();
     yazdir("FCFS");
@@ -131,12 +147,20 @@ int main()
     m3 = mesafe_hesapla();
 
     printf("\nFCFS: %d  SSTF: %d  SCAN: %d\n", m1, m2, m3);
-    if (m1 <= m2 && m1 <= m3)
-        printf("En iyi: FCFS\n");
-    else if (m2 <= m3)
-        printf("En iyi: SSTF\n");
-    else
-        printf("En iyi: SCAN\n");
+    // esitlik varsa hepsini yaz
+    enkucuk = m1;
+    if (m2 < enkucuk)
+        enkucuk = m2;
+    if (m3 < enkucuk)
+        enkucuk = m3;
+    printf("En iyi:");
+    if (m1 == enkucuk)
+        printf(" FCFS");
+    if (m2 == enkucuk)
+        printf(" SSTF");
+    if (m3 == enkucuk)
+        printf(" SCAN");
+    printf(" (%d)\n", enkucuk);
 
     system("pause");
     return 0;
