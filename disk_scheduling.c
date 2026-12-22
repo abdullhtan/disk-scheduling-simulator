@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int istek[100], n, bas, disk, yon;
-int sira[110], k;
+int istek[100], n, bas, disk, yon;   // istekler, istek sayisi, baslangic, disk boyutu, yon
+int sira[110], k;                    // kafanin gittigi sira ve eleman sayisi
 
 // min-max arasinda gecerli bir tam sayi girilene kadar tekrar sorar
 int sayi_oku(char *mesaj, int min, int max)
@@ -27,6 +27,7 @@ int sayi_oku(char *mesaj, int min, int max)
     }
 }
 
+// siradaki ardisik konumlar arasindaki farklari toplar
 int mesafe_hesapla()
 {
     int i, toplam = 0;
@@ -35,6 +36,7 @@ int mesafe_hesapla()
     return toplam;
 }
 
+// algoritmanin sirasini ve toplam hareketi ekrana basar
 void yazdir(char *ad)
 {
     int i;
@@ -47,6 +49,7 @@ void yazdir(char *ad)
     printf("\nToplam hareket: %d\n", mesafe_hesapla());
 }
 
+// FCFS: istekler geldigi sirayla karsilanir
 void fcfs()
 {
     int i;
@@ -56,6 +59,7 @@ void fcfs()
         sira[k++] = istek[i];
 }
 
+// SSTF: her adimda kafaya en yakin istek secilir
 void sstf()
 {
     int bitti[100] = {0};
@@ -63,6 +67,7 @@ void sstf()
     k = 0;
     sira[k++] = bas;
     for (j = 0; j < n; j++) {
+        // bitmemis istekler icinde en yakini bul
         secilen = -1;
         for (i = 0; i < n; i++) {
             if (bitti[i] == 1)
@@ -70,21 +75,25 @@ void sstf()
             if (secilen == -1 || abs(istek[i] - konum) < abs(istek[secilen] - konum))
                 secilen = i;
         }
+        // secileni bitti isaretle, kafayi oraya tasi
         bitti[secilen] = 1;
         konum = istek[secilen];
         sira[k++] = konum;
     }
 }
 
+// SCAN: kafa bir yone gidip o taraftakileri bitirir,
+// diger tarafta istek varsa diskin ucuna gidip geri doner
 void scan()
 {
-    int s[100], i, j, t, orta;
+    int s[100], i, j, t, orta, ust;
     k = 0;
 
+    // orijinal diziyi bozmamak icin kopyasini al
     for (i = 0; i < n; i++)
         s[i] = istek[i];
 
-    // bubble sort
+    // istekleri kucukten buyuge sirala (bubble sort)
     for (i = 0; i < n - 1; i++)
         for (j = 0; j < n - 1 - i; j++)
             if (s[j] > s[j + 1]) {
@@ -93,14 +102,22 @@ void scan()
                 s[j + 1] = t;
             }
 
+    // orta: bas'tan kucuk istek sayisi, ust: bas'tan buyuk ilk istek
     orta = 0;
     while (orta < n && s[orta] < bas)
         orta++;
+    ust = orta;
 
     sira[k++] = bas;
+    // bas ile ayni konumdaki istekler hareketsiz, hemen karsilanir
+    while (ust < n && s[ust] == bas)
+        sira[k++] = s[ust++];
+
     if (yon == 1) {
-        for (i = orta; i < n; i++)
+        // yukari: once bas'tan buyukler
+        for (i = ust; i < n; i++)
             sira[k++] = s[i];
+        // asagida istek kaldiysa uca git, sonra geri donup onlari al
         if (orta > 0) {
             if (sira[k - 1] != disk - 1)
                 sira[k++] = disk - 1;
@@ -108,12 +125,14 @@ void scan()
                 sira[k++] = s[i];
         }
     } else {
+        // asagi: once bas'tan kucukler, buyukten kucuge
         for (i = orta - 1; i >= 0; i--)
             sira[k++] = s[i];
-        if (orta < n) {
+        // yukarida istek kaldiysa 0'a in, sonra yukari cik
+        if (ust < n) {
             if (sira[k - 1] != 0)
                 sira[k++] = 0;
-            for (i = orta; i < n; i++)
+            for (i = ust; i < n; i++)
                 sira[k++] = s[i];
         }
     }
@@ -134,6 +153,7 @@ int main()
     bas = sayi_oku("Baslangic konumu: ", 0, disk - 1);
     yon = sayi_oku("SCAN yonu (1: yukari, 0: asagi): ", 0, 1);
 
+    // uc algoritmayi sirayla calistir, mesafeleri sakla
     fcfs();
     yazdir("FCFS");
     m1 = mesafe_hesapla();
